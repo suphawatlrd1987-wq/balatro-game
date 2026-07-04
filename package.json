@@ -1,0 +1,13 @@
+{
+  "name": "balatro-web-clone",
+  "version": "1.0.0",
+  "description": "Poker roguelike deck builder in the browser",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx -y http-server -p 8080 -c-1"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

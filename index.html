@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Balatro Web Clone - Poker Roguelike Deck Builder</title>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Psychedelic Wavy Background -->
+    <canvas id="canvas-bg"></canvas>
+
+    <div class="app-container">
+        <!-- Persistent Top Header -->
+        <header>
+            <div class="logo">BALATRO</div>
+            <div class="header-info">
+                <div class="money-display" id="header-money">$4</div>
+                <div id="header-ante">Ante 1</div>
+                <div id="header-blind">Small Blind</div>
+            </div>
+            <button class="btn-mute" id="btn-mute" title="Toggle Mute">
+                <i class="fas fa-volume-up"></i>
+            </button>
+        </header>
+
+        <!-- MAIN MENU SCREEN -->
+        <div class="screen menu-screen" id="menu-screen">
+            <h1 class="menu-title">BALATRO<br><span style="font-size: 1.5rem; letter-spacing: 2px; color: #a855f7;">POKER DECK BUILDER</span></h1>
+            <button class="btn-primary" id="btn-start-run">Start Run</button>
+            <div class="menu-footer">Built with HTML5 canvas & synthesized audio. Left click to select/use cards. Right click to sell.</div>
+        </div>
+
+        <!-- GAMEPLAY SCREEN -->
+        <div class="screen game-screen hidden" id="game-screen">
+            <!-- Sidebar HUD Panel -->
+            <div class="sidebar-hud">
+                <div class="hud-section">
+                    <div class="hud-card" style="text-align: center;">
+                        <h3>Round Target</h3>
+                        <div class="hud-val target-glow" id="target-score-val">300</div>
+                    </div>
+
+                    <!-- Score box (Chips x Mult) -->
+                    <div class="score-box">
+                        <div class="round-info-display">Current Score</div>
+                        <div class="calc-display">
+                            <span class="calc-chips" id="calc-chips-val">0</span>
+                            <span class="calc-sign">×</span>
+                            <span class="calc-mult" id="calc-mult-val">0</span>
+                        </div>
+                        <div class="total-score-val" id="total-score-val">0</div>
+                    </div>
+
+                    <div class="hud-card boss-blind-card">
+                        <h3>Boss Blind Modifier</h3>
+                        <h4 id="boss-blind-name">No active Boss</h4>
+                        <p id="boss-blind-desc">Will appear at the final stage of this Ante.</p>
+                    </div>
+                </div>
+
+                <div class="hud-section">
+                    <div class="round-stats">
+                        <div class="stat-box">
+                            <span>Hands</span>
+                            <strong id="hands-left-val">4</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span>Discards</span>
+                            <strong id="discards-left-val">4</strong>
+                        </div>
+                    </div>
+
+                    <div class="hud-card">
+                        <h3 style="margin-bottom: 8px;">Hand Levels</h3>
+                        <div class="hands-list-hud" id="hands-levels-hud">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Interactive Play Area -->
+            <div class="game-main">
+                <!-- Top Joker & Consumable slots -->
+                <div class="jokers-area">
+                    <div style="position: absolute; left: 15px; font-size: 0.7rem; opacity: 0.4; text-transform: uppercase; letter-spacing: 1px;">Jokers (Drag to Reorder / Right Click to Sell)</div>
+                    <div id="jokers-container" style="display: flex; gap: 15px; justify-content: center; width: 100%;">
+                        <!-- Populated dynamically (max 5) -->
+                    </div>
+
+                    <!-- Consumables held (Tarot/Planet cards) -->
+                    <div class="consumables-area" id="consumables-container">
+                        <!-- Populated dynamically (max 2) -->
+                    </div>
+                </div>
+
+                <!-- Splashing hand name popup during scoring -->
+                <div class="splash-overlay" id="score-splash">Flush</div>
+
+                <!-- Hand Cards Area -->
+                <div>
+                    <div id="hand-container" class="cards-area">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <!-- Action Controls -->
+                    <div class="controls-area">
+                        <button class="btn-game btn-discard" id="btn-discard-hand" disabled>Discard</button>
+                        <button class="btn-game btn-play" id="btn-play-hand" disabled>Play Hand</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SHOP SCREEN -->
+        <div class="screen shop-screen hidden" id="shop-screen">
+            <div class="shop-header">
+                <div class="shop-title">THE SHOP</div>
+                <div id="shop-logs" style="display: flex; flex-direction: column; align-items: flex-end;">
+                    <!-- Earnings summary -->
+                </div>
+            </div>
+
+            <!-- Items shelf -->
+            <div class="shop-shelf" id="shop-shelf">
+                <!-- Populated dynamically with Jokers, Tarot cards, Booster Packs -->
+            </div>
+
+            <div class="shop-controls">
+                <button class="btn-shop-action" id="btn-shop-reroll">Refresh ($2)</button>
+                <button class="btn-primary" id="btn-shop-next" style="padding: 10px 30px; font-size: 1.2rem;">Next Blind</button>
+            </div>
+        </div>
+
+        <!-- BOOSTER CHOICE SCREEN -->
+        <div class="screen booster-screen hidden" id="booster-screen">
+            <h2 class="booster-title" id="booster-pack-title">TAROT BOOSTER PACK</h2>
+            <div style="font-size: 1rem; opacity: 0.7;">Choose 1 card to add to your inventory:</div>
+            <div class="booster-choices" id="booster-choices-container">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="screen end-screen hidden" id="gameover-screen">
+            <h2 class="end-title">RUN DEFEATED</h2>
+            <p class="end-subtitle" id="gameover-details">You reached Ante 1 with $0.</p>
+            <button class="btn-primary" id="btn-gameover-menu">Main Menu</button>
+        </div>
+
+        <!-- WIN/VICTORY SCREEN -->
+        <div class="screen end-screen win hidden" id="win-screen">
+            <h2 class="end-title">VICTORY!</h2>
+            <p class="end-subtitle">You have successfully defeated the Ante 8 Boss Blind and beaten the game!</p>
+            <button class="btn-primary" id="btn-win-menu">Main Menu</button>
+        </div>
+    </div>
+
+    <!-- Game Entry Script -->
+    <script type="module">
+        import { GameState } from './src/game.js';
+        import { GameUI } from './src/ui.js';
+
+        // Initialize game instances and make global for debugging if needed
+        const game = new GameState();
+        const ui = new GameUI(game);
+        window.gameInstance = game;
+        window.uiInstance = ui;
+
+        // Initial render
+        ui.render();
+    </script>
+</body>
+</html>
